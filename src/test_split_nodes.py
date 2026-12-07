@@ -1,5 +1,5 @@
 import unittest
-from split_nodes import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
+from split_nodes import split_nodes_delimiter, split_nodes_image, split_nodes_link, extract_markdown_images, extract_markdown_links
 from textnode import TextType, TextNode
 
 class TestSplitNodes(unittest.TestCase):
@@ -55,7 +55,7 @@ class TestSplitNodes(unittest.TestCase):
         assert str(result) == expected
         # self.assertRaises(SyntaxError, msg="Missing closing delimiter.")
 
-    def test_extract_markdown_images(self):
+    def test_extract_markdown_images(self) -> None:
         matches = extract_markdown_images(
             "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
         )
@@ -69,7 +69,7 @@ class TestSplitNodes(unittest.TestCase):
         )
         self.assertListEqual([("image", "https://i.imgur.com/aKaOqIh.gif")], matches)
         
-    def test_extract_markdown_links(self):
+    def test_extract_markdown_links(self) -> None:
         matches = extract_markdown_links(
             "This is text with [a link](https://i.imgur.com)"
         )
@@ -83,6 +83,65 @@ class TestSplitNodes(unittest.TestCase):
         )
         self.assertListEqual([("link", "https://www.boot.dev")], matches)
 
+    def test_split_images(self) -> None:
+        new_nodes = split_nodes_image([])
+        self.assertListEqual([], new_nodes)
+        node = TextNode(
+            "![image](https://i.imgur.com/zjjcJKZ.png) more text",
+            TextType.PLAIN,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" more text", TextType.PLAIN),
+            ],
+            new_nodes,
+        )
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.PLAIN,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.PLAIN),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.PLAIN),
+                TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links(self) -> None:
+        new_nodes = split_nodes_link([])
+        self.assertListEqual([], new_nodes)
+        node = TextNode(
+            "[to boot dev](https://www.boot.dev) more text",
+            TextType.PLAIN,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" more text", TextType.PLAIN),
+            ],
+            new_nodes,
+        )
+        node = TextNode(
+            "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)",
+            TextType.PLAIN,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a link ", TextType.PLAIN),
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" and ", TextType.PLAIN),
+                TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev"),
+            ],
+            new_nodes,
+        )
 
 if __name__ == "__main__":
     unittest.main()
