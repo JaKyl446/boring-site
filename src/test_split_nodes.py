@@ -44,6 +44,15 @@ class TestSplitNodes(unittest.TestCase):
         ]
         self.assertEqual(new_nodes, expected)
 
+    def test_split_double_blocks(self) -> None:
+        node = TextNode("`code``code`", TextType.PLAIN)
+        new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
+        expected = [
+            TextNode("code", TextType.CODE),
+            TextNode("code", TextType.CODE),
+        ]
+        self.assertEqual(new_nodes, expected)
+
     def test_split_no_closing_delimiter(self) -> None:
         node = TextNode("Test `code block without closing it", TextType.PLAIN)
         expected = "Missing closing delimiter."
