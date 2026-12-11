@@ -4,13 +4,15 @@ import os, shutil
 def main():
     sync_directories()
 
-def sync_directories(source="../static", dest="../public"):
+def sync_directories(source="static", dest="public"):
     s = os.path.abspath(source)
     d = os.path.abspath(dest)
     if not os.path.isdir(s):
-        raise Exception("Source path doesn't exist")
+        print(f"Source path ({s}) doesn't exist")
+        return
     if not os.path.isdir(d):
-        raise Exception("Destination path doesn't exist")
+        print(f"Destination path ({d}) doesn't exist")
+        return
     if os.listdir(d):
         print(f"Cleaning: \"{d}\"")
         shutil.rmtree(d)
